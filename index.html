@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TurnoGob - Portal de Trámites y Atención Ciudadana</title>
+    <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+    <header class="navbar">
+        <div class="logo">
+            <span class="logo-icon">🏛️</span>
+            <h1>Turno<span>Gob</span></h1>
+        </div>
+        <button class="menu-toggle" id="menuToggle" aria-label="Abrir menú">☰</button>
+        <nav class="nav-links" id="navLinks">
+            <button class="nav-btn active" data-target="consultas">Consultas y Trámites</button>
+            <button class="nav-btn" data-target="reservas">Reservas</button>
+            <button class="nav-btn" data-target="notificaciones">Notificaciones</button>
+            <button class="nav-btn" data-target="pagos">Pagos</button>
+        </nav>
+    </header>
+
+    <main class="container">
+
+        <!-- PARTE 1: CONSULTAS Y TRÁMITES (Nivel 1 -> Nivel 2 -> Nivel 3) -->
+        <section id="consultas" class="seccion active">
+            <div class="seccion-header">
+                <h2>Consultas y Trámites</h2>
+                <span class="badge-info">Catálogo Oficial</span>
+            </div>
+
+            <div class="grid-dos-columnas">
+                <!-- NIVEL 2: LISTADO DE TRÁMITES -->
+                <div class="card">
+                    <h3>Listado de Trámites Disponibles</h3>
+                    <div class="buscador-box">
+                        <input type="text" id="buscarTramite" placeholder="Buscar trámite por nombre...">
+                    </div>
+                    <div class="lista-tramites" id="listaTramites">
+                        <!-- Generado por JS -->
+                    </div>
+                </div>
+
+                <!-- NIVEL 3: REQUISITOS DE TRÁMITE -->
+                <div class="card requisitos-card">
+                    <h3>Requisitos del Trámite</h3>
+                    <div id="detalleRequisitos" class="detalle-requisitos">
+                        <p class="placeholder-text">Selecciona un trámite del listado para ver sus requisitos detallados, costo y tiempo estimado.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PARTE 2: RESERVAS (Nivel 1 -> Nivel 2 con fecha, hora, trámite y éxito) -->
+        <section id="reservas" class="seccion">
+            <div class="seccion-header">
+                <h2>Reservas de Atención</h2>
+            </div>
+
+            <div class="grid-dos-columnas">
+                <div class="card">
+                    <h3>Reservar Cita Presencial</h3>
+                    <form id="formReserva" class="formulario">
+                        <div class="form-group">
+                            <label for="dniReserva">DNI / Documento de Identidad</label>
+                            <input type="text" id="dniReserva" maxlength="8" placeholder="Ingresa 8 dígitos" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="tramiteReserva">Trámite a realizar</label>
+                            <select id="tramiteReserva" required>
+                                <option value="">Selecciona un trámite...</option>
+                                <!-- Llenado dinámico con JS -->
+                            </select>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="fechaReserva">Fecha</label>
+                                <input type="date" id="fechaReserva" required>
+                            </div>
+                            <div class="form-group">
+                                <label for="horaReserva">Hora</label>
+                                <select id="horaReserva" required>
+                                    <option value="">Selecciona hora...</option>
+                                    <option value="08:30 AM">08:30 AM</option>
+                                    <option value="09:15 AM">09:15 AM</option>
+                                    <option value="10:00 AM">10:00 AM</option>
+                                    <option value="11:30 AM">11:30 AM</option>
+                                    <option value="02:30 PM">02:30 PM</option>
+                                    <option value="04:00 PM">04:00 PM</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primario">Confirmar Reserva</button>
+                    </form>
+
+                    <!-- MENSAJE DE ÉXITO AL FINALIZAR -->
+                    <div id="mensajeExitoReserva" class="alerta-exito oculto">
+                        <h4>✅ ¡Reserva Registrada con Éxito!</h4>
+                        <p id="resumenReservaTexto"></p>
+                        <button type="button" id="btnNuevaReserva" class="btn-secundario">Realizar otra reserva</button>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <h3>Mis Reservas Programadas</h3>
+                    <div id="listaReservasUsuario" class="lista-tarjetas">
+                        <!-- Reservas guardadas -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- PARTE 3: NOTIFICACIONES (Nivel 1 -> Nivel 2 Fila/Cola en tiempo real) -->
+        <section id="notificaciones" class="seccion">
+            <div class="seccion-header">
+                <h2>Notificaciones y Fila Virtual</h2>
+                <span class="badge-live">● Tiempo Real</span>
+            </div>
+
+            <div class="card cola-panel">
+                <h3>Estado de Cola y Turno en Ventanilla</h3>
+                
+                <div class="turno-resumen-grid">
+                    <div class="stat-box">
+                        <span class="stat-label">Tu Ticket Actual</span>
+                        <strong class="stat-value" id="miTicket">A-048</strong>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Atendiendo Ahora</span>
+                        <strong class="stat-value activo" id="ticketActual">A-044</strong>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Personas delante de ti</span>
+                        <strong class="stat-value" id="personasDelante">4</strong>
+                    </div>
+                    <div class="stat-box">
+                        <span class="stat-label">Hora Estimada en Ventanilla</span>
+                        <strong class="stat-value" id="horaEstimadaVentanilla">--:--</strong>
+                    </div>
+                </div>
+
+                <div class="progreso-cola-container">
+                    <div class="progreso-labels">
+                        <span>Ingreso a cola</span>
+                        <span id="estadoPosicionTexto">Faltan 4 turnos para tu atención</span>
+                        <span>Ventanilla 03</span>
+                    </div>
+                    <div class="barra-progreso">
+                        <div class="barra-progreso-fill" id="barraProgresoCola" style="width: 60%;"></div>
+                    </div>
+                </div>
+
+                <div class="cola-visual" id="colaVisual">
+                    <!-- Fichas visuales de la fila generadas por JS -->
+                </div>
+
+                <div class="cola-acciones">
+                    <button id="btnAvanzarTurno" class="btn-secundario">Simular avance de ventanilla</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PARTE 4: PAGOS (Pago de trámite elegido por Yape o Tarjeta) -->
+        <section id="pagos" class="seccion">
+            <div class="seccion-header">
+                <h2>Pagos en Línea</h2>
+            </div>
+
+            <div class="grid-dos-columnas">
+                <div class="card">
+                    <h3>Pasarela de Pago de Trámites</h3>
+                    <form id="formPago" class="formulario">
+                        <div class="form-group">
+                            <label for="tramitePago">Selecciona el trámite a pagar</label>
+                            <select id="tramitePago" required>
+                                <option value="">Elige un trámite...</option>
+                                <!-- Llenado dinámico con JS -->
+                            </select>
+                        </div>
+
+                        <div class="monto-box">
+                            <span>Total a pagar:</span>
+                            <strong id="montoPagar">S/ 0.00</strong>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Método de Pago</label>
+                            <div class="metodos-pago-selector">
+                                <label class="metodo-opcion active" id="opcionYape">
+                                    <input type="radio" name="metodoPago" value="Yape" checked>
+                                    <span>📱 Yape</span>
+                                </label>
+                                <label class="metodo-opcion" id="opcionTarjeta">
+                                    <input type="radio" name="metodoPago" value="Tarjeta">
+                                    <span>💳 Tarjeta Débito/Crédito</span>
+                                </label>
+                            </div>
+                        </div>
+
+                        <!-- CAMPOS PARA YAPE -->
+                        <div id="camposYape" class="metodo-detalle">
+                            <div class="yape-info">
+                                <p>Escanea el QR o ingresa tu número afiliado a Yape y el código de aprobación:</p>
+                                <div class="qr-simulado">QR YAPE<br><strong>TurnoGob</strong></div>
+                            </div>
+                            <div class="form-group">
+                                <label for="celularYape">Número de celular Yape</label>
+                                <input type="tel" id="celularYape" maxlength="9" placeholder="999 999 999">
+                            </div>
+                            <div class="form-group">
+                                <label for="codigoYape">Código de aprobación (6 dígitos)</label>
+                                <input type="text" id="codigoYape" maxlength="6" placeholder="Ej: 482910">
+                            </div>
+                        </div>
+
+                        <!-- CAMPOS PARA TARJETA -->
+                        <div id="camposTarjeta" class="metodo-detalle oculto">
+                            <div class="form-group">
+                                <label for="numeroTarjeta">Número de Tarjeta</label>
+                                <input type="text" id="numeroTarjeta" maxlength="16" placeholder="0000 0000 0000 0000">
+                            </div>
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="vencimientoTarjeta">Vencimiento (MM/AA)</label>
+                                    <input type="text" id="vencimientoTarjeta" maxlength="5" placeholder="12/28">
+                                </div>
+                                <div class="form-group">
+                                    <label for="cvvTarjeta">CVV</label>
+                                    <input type="password" id="cvvTarjeta" maxlength="3" placeholder="123">
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-primario">Pagar Trámite</button>
+                    </form>
+                </div>
+
+                <div class="card">
+                    <h3>Comprobantes de Pago Realizados</h3>
+                    <div id="historialPagos" class="lista-tarjetas">
+                        <p class="placeholder-text">Aún no has realizado pagos en esta sesión.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <script src="script.js"></script>
+</body>
+</html>
